@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>내 성적 — NEO TOEFL Quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<link rel="stylesheet" href="css/common.css">
+<style>
+  .summary-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:.75rem;margin-bottom:2rem}
+  @media(min-width:640px){.summary-grid{grid-template-columns:repeat(4,1fr)}}
+  .summary-card{background:#fff;border-radius:14px;border:1px solid var(--border);padding:1rem;text-align:center}
+  .summary-value{font-size:1.6rem;font-weight:800;line-height:1.2}
+  .summary-label{font-size:.75rem;color:var(--muted);margin-top:.2rem}
+
+  .history-table{width:100%;border-collapse:collapse}
+  .history-table thead th{padding:.7rem .75rem;font-size:.73rem;font-weight:600;color:var(--muted);background:#F5FEF9;border-bottom:2px solid var(--border);text-align:center;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap}
+  .history-table thead th:nth-child(2){text-align:left}
+  .history-table tbody tr{border-bottom:1px solid #f0f4f2;transition:background .15s}
+  .history-table tbody tr:last-child{border-bottom:none}
+  .history-table tbody tr:hover{background:rgba(46,204,143,.03)}
+  .history-table td{padding:.65rem .75rem;font-size:.85rem;vertical-align:middle;text-align:center}
+  .history-table td:nth-child(2){text-align:left;font-weight:600}
+
+  .pct-bar{display:inline-block;width:60px;height:8px;border-radius:4px;background:#eee;overflow:hidden;vertical-align:middle;margin-right:.4rem}
+  .pct-fill{height:100%;border-radius:4px;transition:width .3s}
+  .pct-excellent .pct-fill{background:var(--primary)}
+  .pct-good .pct-fill{background:var(--blue)}
+  .pct-average .pct-fill{background:#F59E0B}
+  .pct-poor .pct-fill{background:var(--red)}
+
+  .empty-state{text-align:center;padding:4rem 1rem;color:var(--muted)}
+  .empty-state .icon{font-size:3rem;margin-bottom:.75rem}
+
+  @media(max-width:640px){
+    .history-table td,.history-table thead th{padding:.5rem .5rem;font-size:.78rem}
+    .pct-bar{width:40px}
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+<div class="header-inner">
+  <a href="quizzes.html" class="site-title"><span class="accent en">NEO TOEFL</span> Quiz</a>
+  <div class="header-nav">
+    <span class="student-badge" id="studentBadge" style="display:none"></span>
+    <a href="quizzes.html" class="nav-link">퀴즈 목록</a>
+    <button class="btn-logout" id="btnLogout" style="display:none">로그아웃</button>
+  </div>
+</div>
+</header>
+
+<main class="main-wrap">
+
+<section class="intro">
+  <h2>내 성적</h2>
+  <p>퀴즈 응시 이력과 점수를 확인하세요.</p>
+</section>
+
+<!-- Summary Cards -->
+<div class="summary-grid" id="summaryGrid">
+  <div class="summary-card">
+    <div class="summary-value" style="color:var(--primary)" id="sumTotal">-</div>
+    <div class="summary-label">총 응시 횟수</div>
+  </div>
+  <div class="summary-card">
+    <div class="summary-value" style="color:var(--primary-dark)" id="sumAvg">-</div>
+    <div class="summary-label">평균 점수</div>
+  </div>
+  <div class="summary-card">
+    <div class="summary-value" style="color:var(--gold)" id="sumBest">-</div>
+    <div class="summary-label">최고 점수</div>
+  </div>
+  <div class="summary-card">
+    <div class="summary-value" style="color:var(--blue)" id="sumRecent">-</div>
+    <div class="summary-label">최근 점수</div>
+  </div>
+</div>
+
+<!-- History Table -->
+<div class="card" id="historyCard">
+  <div class="empty-state" id="emptyState">
+    <div class="icon">&#128203;</div>
+    <div>아직 응시한 퀴즈가 없습니다.</div>
+    <a href="quizzes.html" class="btn-primary" style="margin-top:1rem;display:inline-flex">퀴즈 풀러 가기</a>
+  </div>
+  <table class="history-table hidden" id="historyTable">
+    <thead>
+      <tr><th>#</th><th>퀴즈</th><th>점수</th><th>정답률</th><th>응시일</th></tr>
+    </thead>
+    <tbody id="historyBody"></tbody>
+  </table>
+</div>
+
+</main>
+
+<footer class="site-footer">NEO TOEFL | YBM 강남 네오토플</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="js/supabase-config.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/quiz-engine.js"></script>
+<script>
+/* Quiz name mapping */
+var QUIZ_NAMES = {
+  "iv-set1": "불규칙동사 3형태 Set 1"
+};
+
+var student = requireLogin();
+if (student) {
+  initSupabase();
+  renderStudentHeader(student);
+  loadHistory();
+}
+
+async function loadHistory() {
+  var scores = await getAllMyScores();
+
+  if (!scores || scores.length === 0) return;
+
+  /* Summary */
+  var totalCount = scores.length;
+  var sumPct = 0, bestPct = 0;
+  for (var i = 0; i < scores.length; i++) {
+    sumPct += scores[i].percentage;
+    if (scores[i].percentage > bestPct) bestPct = scores[i].percentage;
+  }
+  var avgPct = Math.round(sumPct / totalCount);
+
+  document.getElementById("sumTotal").textContent = totalCount;
+  document.getElementById("sumAvg").textContent = avgPct + "%";
+  document.getElementById("sumBest").textContent = bestPct + "%";
+  document.getElementById("sumRecent").textContent = scores[0].percentage + "%";
+
+  /* Table */
+  document.getElementById("emptyState").classList.add("hidden");
+  document.getElementById("historyTable").classList.remove("hidden");
+
+  var tbody = document.getElementById("historyBody");
+  var html = "";
+  for (var i = 0; i < scores.length; i++) {
+    var s = scores[i];
+    var name = QUIZ_NAMES[s.quiz_id] || s.quiz_id;
+    var level = getScoreLevel(s.percentage);
+    var date = new Date(s.submitted_at);
+    var dateStr = date.getFullYear() + "." +
+      String(date.getMonth() + 1).padStart(2, "0") + "." +
+      String(date.getDate()).padStart(2, "0") + " " +
+      String(date.getHours()).padStart(2, "0") + ":" +
+      String(date.getMinutes()).padStart(2, "0");
+
+    html += '<tr>' +
+      '<td>' + (i + 1) + '</td>' +
+      '<td>' + name + '</td>' +
+      '<td>' + s.score + ' / ' + s.total + '</td>' +
+      '<td><span class="pct-bar pct-' + level.cls + '"><span class="pct-fill" style="width:' + s.percentage + '%"></span></span> ' + s.percentage + '%</td>' +
+      '<td style="font-size:.78rem;color:var(--muted)">' + dateStr + '</td>' +
+      '</tr>';
+  }
+  tbody.innerHTML = html;
+}
+</script>
+
+</body>
+</html>

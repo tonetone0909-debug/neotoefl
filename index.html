@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEO TOEFL Quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<link rel="stylesheet" href="css/common.css">
+<style>
+  .login-wrap{display:flex;align-items:center;justify-content:center;min-height:calc(100vh - 70px);padding:1rem}
+  .login-card{width:100%;max-width:420px;text-align:center}
+  .login-card .logo{font-size:2.5rem;font-weight:800;margin-bottom:.25rem;color:var(--text)}
+  .login-card .logo .accent{color:var(--primary)}
+  .login-card .subtitle{color:var(--muted);font-size:.9rem;margin-bottom:2rem}
+  .login-card .card-padded{padding:2.5rem 2rem}
+  .login-card .input-field{font-size:1.1rem;padding:.85rem 1rem;text-align:center;letter-spacing:.05em;margin-bottom:.35rem}
+  .login-card .btn-primary{width:100%;margin-top:1rem;padding:1rem}
+  .login-footer{margin-top:2rem;font-size:.78rem;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+<div class="header-inner">
+  <h1 class="site-title"><span class="accent en">NEO TOEFL</span> Quiz</h1>
+  <div class="brand-badge en">YBM 강남</div>
+</div>
+</header>
+
+<div class="login-wrap">
+<div class="login-card">
+
+  <div class="logo en">NEO <span class="accent">TOEFL</span></div>
+  <div class="subtitle">Grammar Quiz Platform</div>
+
+  <div class="card card-padded">
+    <label class="input-label">학생 코드를 입력하세요</label>
+    <input type="text" class="input-field en" id="codeInput"
+           placeholder="예: NEO-홍길동-01"
+           autocomplete="off" autocapitalize="off" spellcheck="false">
+    <div class="input-error" id="loginError"></div>
+
+    <button class="btn-primary" id="btnLogin">
+      <span id="loginText">시작하기</span>
+      <span id="loginSpinner" class="spinner hidden"></span>
+    </button>
+  </div>
+
+  <div class="login-footer">
+    코드를 모르시면 선생님께 문의하세요.
+  </div>
+
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="js/supabase-config.js"></script>
+<script src="js/auth.js"></script>
+<script>
+  /* If already logged in, go to quiz list */
+  if (getCurrentStudent()) {
+    window.location.href = 'quizzes.html';
+  }
+
+  var codeInput = document.getElementById('codeInput');
+  var btnLogin = document.getElementById('btnLogin');
+  var loginError = document.getElementById('loginError');
+  var loginText = document.getElementById('loginText');
+  var loginSpinner = document.getElementById('loginSpinner');
+
+  async function handleLogin() {
+    loginError.style.display = 'none';
+    codeInput.classList.remove('error');
+
+    var code = codeInput.value.trim();
+    if (!code) {
+      loginError.textContent = '코드를 입력해주세요.';
+      loginError.style.display = 'block';
+      codeInput.classList.add('error');
+      codeInput.focus();
+      return;
+    }
+
+    /* Loading state */
+    btnLogin.disabled = true;
+    loginText.textContent = '확인 중...';
+    loginSpinner.classList.remove('hidden');
+
+    try {
+      if (!initSupabase()) {
+        /* Demo mode: Supabase 미설정 시 로컬 데모 */
+        saveStudent({ id: 'demo', name: code, code: code, class_name: 'Demo' });
+        window.location.href = 'quizzes.html';
+        return;
+      }
+      await loginWithCode(code);
+      window.location.href = 'quizzes.html';
+    } catch (err) {
+      loginError.textContent = err.message;
+      loginError.style.display = 'block';
+      codeInput.classList.add('error');
+      codeInput.focus();
+    } finally {
+      btnLogin.disabled = false;
+      loginText.textContent = '시작하기';
+      loginSpinner.classList.add('hidden');
+    }
+  }
+
+  btnLogin.addEventListener('click', handleLogin);
+  codeInput.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') handleLogin();
+  });
+  codeInput.focus();
+</script>
+
+</body>
+</html>

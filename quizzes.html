@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>퀴즈 목록 — NEO TOEFL Quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<link rel="stylesheet" href="css/common.css">
+<style>
+  .quiz-grid{display:grid;grid-template-columns:1fr;gap:1rem;margin-bottom:2rem}
+  @media(min-width:640px){.quiz-grid{grid-template-columns:repeat(2,1fr)}}
+  @media(min-width:900px){.quiz-grid{grid-template-columns:repeat(3,1fr)}}
+
+  .quiz-card-link{display:block;transition:transform .15s,box-shadow .15s}
+  .quiz-card-link:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.08)}
+
+  .qcard{padding:1.25rem;display:flex;flex-direction:column;gap:.75rem;min-height:160px}
+  .qcard-header{display:flex;align-items:center;justify-content:space-between}
+  .qcard-series{font-size:.72rem;font-weight:700;color:var(--primary-dark);background:var(--bg-tint);padding:.2rem .6rem;border-radius:var(--pill-radius);border:1px solid #c8e6d8}
+  .qcard-type{font-size:.68rem;color:var(--muted);font-weight:500}
+
+  .qcard-title{font-size:1.05rem;font-weight:700;color:var(--text);line-height:1.4}
+  .qcard-meta{display:flex;gap:.75rem;flex-wrap:wrap;margin-top:auto}
+  .qcard-meta-item{font-size:.75rem;color:var(--muted);display:flex;align-items:center;gap:.25rem}
+
+  .qcard-score{display:flex;align-items:center;gap:.4rem;padding:.35rem .7rem;border-radius:var(--sm-radius);font-size:.78rem;font-weight:600}
+  .qcard-score.has-score{background:var(--bg-tint);color:var(--primary-dark);border:1px solid #c8e6d8}
+  .qcard-score.no-score{background:#f8f9fa;color:#aaa;border:1px solid #eee}
+
+  .section-title{font-size:1.1rem;font-weight:700;color:var(--text);margin-bottom:1rem;padding-bottom:.5rem;border-bottom:2px solid var(--border)}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+<div class="header-inner">
+  <h1 class="site-title"><span class="accent en">NEO TOEFL</span> Quiz</h1>
+  <div class="header-nav">
+    <span class="student-badge" id="studentBadge" style="display:none"></span>
+    <a href="history.html" class="nav-link">내 성적</a>
+    <button class="btn-logout" id="btnLogout" style="display:none">로그아웃</button>
+  </div>
+</div>
+</header>
+
+<main class="main-wrap">
+
+<section class="intro">
+  <h2>퀴즈 목록</h2>
+  <p>풀고 싶은 퀴즈를 선택하세요. 점수는 자동으로 저장됩니다.</p>
+</section>
+
+<div class="quiz-grid" id="quizGrid">
+</div>
+
+</main>
+
+<footer class="site-footer">NEO TOEFL | YBM 강남 네오토플</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="js/supabase-config.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/quiz-engine.js"></script>
+<script>
+/* ── Quiz catalog ── */
+var QUIZ_CATALOG = [
+  {
+    id: "iv-set1",
+    series: "불규칙동사",
+    title: "3형태 빈칸 채우기 Set 1",
+    type: "conjugation-fill",
+    questionCount: 20,
+    totalPoints: 40,
+    url: "quiz/iv-set1.html",
+    icon: "&#9999;&#65039;"
+  }
+  /* 추가 퀴즈는 여기에 계속 추가 */
+];
+
+/* ── Init ── */
+var student = requireLogin();
+if (student) {
+  initSupabase();
+  renderStudentHeader(student);
+  renderQuizGrid();
+}
+
+async function renderQuizGrid() {
+  var grid = document.getElementById('quizGrid');
+  var scores = {};
+
+  /* Fetch latest scores */
+  try {
+    var allScores = await getAllMyScores();
+    for (var i = 0; i < allScores.length; i++) {
+      var s = allScores[i];
+      if (!scores[s.quiz_id]) scores[s.quiz_id] = s;
+    }
+  } catch (e) { /* ignore if supabase not configured */ }
+
+  var html = '';
+  for (var i = 0; i < QUIZ_CATALOG.length; i++) {
+    var q = QUIZ_CATALOG[i];
+    var myScore = scores[q.id];
+
+    var scoreHtml = '';
+    if (myScore) {
+      scoreHtml = '<div class="qcard-score has-score">&#10003; 최근: ' + myScore.percentage + '%</div>';
+    } else {
+      scoreHtml = '<div class="qcard-score no-score">미응시</div>';
+    }
+
+    html += '<a href="' + q.url + '" class="quiz-card-link">' +
+      '<div class="card qcard">' +
+        '<div class="qcard-header">' +
+          '<span class="qcard-series">' + q.series + '</span>' +
+          scoreHtml +
+        '</div>' +
+        '<div class="qcard-title">' + q.icon + ' ' + q.title + '</div>' +
+        '<div class="qcard-meta">' +
+          '<span class="qcard-meta-item">&#128221; ' + q.questionCount + '문제</span>' +
+          '<span class="qcard-meta-item">&#127919; ' + q.totalPoints + '점 만점</span>' +
+          '<span class="qcard-meta-item qcard-type">' + q.type + '</span>' +
+        '</div>' +
+      '</div>' +
+    '</a>';
+  }
+
+  if (QUIZ_CATALOG.length === 0) {
+    html = '<div style="grid-column:1/-1;text-align:center;padding:3rem;color:var(--muted)">' +
+      '<div style="font-size:2rem;margin-bottom:.5rem">&#128218;</div>' +
+      '아직 등록된 퀴즈가 없습니다.' +
+    '</div>';
+  }
+
+  grid.innerHTML = html;
+}
+</script>
+
+</body>
+</html>

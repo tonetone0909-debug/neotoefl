@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>불규칙동사 3형태 퀴즈 Set 1 — NEO TOEFL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<link rel="stylesheet" href="../css/common.css">
+<style>
+/* ── Quiz Table ── */
+.quiz-table{width:100%;border-collapse:collapse}
+.quiz-table thead th{padding:.75rem .6rem;font-size:.73rem;font-weight:600;color:var(--muted);background:#F5FEF9;border-bottom:2px solid var(--border);text-align:center;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap}
+.quiz-table thead th.th-base{text-align:left;padding-left:1rem}
+.quiz-table tbody tr{border-bottom:1px solid #f0f4f2;transition:background .15s}
+.quiz-table tbody tr:last-child{border-bottom:none}
+.quiz-table tbody tr:hover{background:rgba(46,204,143,.03)}
+.quiz-table td{padding:.6rem .6rem;font-size:.88rem;vertical-align:middle}
+.quiz-table td:first-child{text-align:center;font-size:.78rem;color:var(--muted);font-weight:600;width:2.5rem}
+.td-base{font-weight:700;color:var(--text);padding-left:1rem!important}
+.td-base .en{font-size:.95rem}
+.td-meaning{color:var(--muted);font-size:.75rem;margin-top:.1rem}
+.td-input{text-align:center;padding:.4rem .35rem!important}
+.answer-input{width:100%;max-width:9rem;padding:.45rem .6rem;border:1.5px solid var(--border);border-radius:var(--sm-radius);font-size:.88rem;font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;text-align:center;background:#FAFFFE;transition:border-color .2s,box-shadow .2s;color:var(--text)}
+.answer-input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(46,204,143,.15);background:#fff}
+.answer-input::placeholder{color:#c5d0cc;font-weight:400;font-size:.82rem}
+
+/* ── Submit area ── */
+.submit-wrap{text-align:center;margin:1.5rem 0 2rem}
+.empty-warning{color:var(--red);font-size:.82rem;margin-top:.75rem;display:none}
+.btn-force{margin-top:.5rem;font-size:.88rem;padding:.6rem 1.8rem;background:linear-gradient(135deg,#F59E0B,#D97706)}
+
+/* ── Results ── */
+.results-page{display:none}.results-page.active{display:block}
+.quiz-page.hidden{display:none}
+.score-hero{text-align:center;margin-bottom:2rem;padding:2rem 1rem}
+.score-pct{font-size:1.1rem;font-weight:700;margin-bottom:.25rem}
+.score-msg{font-size:.9rem;color:var(--muted)}
+.result-stats{display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap;margin-bottom:2rem}
+.rstat{padding:.6rem 1.25rem;border-radius:12px;font-size:.85rem;font-weight:600;display:inline-flex;align-items:center;gap:.4rem}
+.rstat-correct{background:var(--bg-tint);color:var(--primary-dark);border:1px solid #c8e6d8}
+.rstat-wrong{background:#FEF2F2;color:#DC2626;border:1px solid #fecaca}
+.rstat-empty{background:#FFF7ED;color:#C2410C;border:1px solid #fed7aa}
+.save-status{text-align:center;font-size:.82rem;color:var(--primary-dark);margin-bottom:1.5rem;font-weight:600}
+
+/* ── Results Table ── */
+.results-table{width:100%;border-collapse:collapse}
+.results-table thead th{padding:.7rem .6rem;font-size:.72rem;font-weight:600;color:var(--muted);background:#F5FEF9;border-bottom:2px solid var(--border);text-align:center;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap}
+.results-table tbody tr{border-bottom:1px solid #f0f4f2}
+.results-table tbody tr:last-child{border-bottom:none}
+.results-table td{padding:.55rem .6rem;font-size:.85rem;vertical-align:middle;text-align:center}
+.results-table td:first-child{font-size:.78rem;color:var(--muted);font-weight:600;width:2.5rem}
+.row-correct{background:rgba(46,204,143,.04)}
+.row-wrong{background:rgba(220,38,38,.03)}
+.row-partial{background:rgba(245,158,11,.04)}
+.ans-correct{color:var(--primary-dark);font-weight:700}
+.ans-wrong{color:#DC2626;font-weight:600;text-decoration:line-through;text-decoration-color:rgba(220,38,38,.4)}
+.ans-empty{color:#c5d0cc;font-style:italic}
+.correct-answer{color:var(--primary-dark);font-weight:700;font-size:.82rem}
+.td-explain{text-align:left;font-size:.78rem;color:var(--muted);max-width:13rem}
+
+/* ── Navigation buttons ── */
+.nav-buttons{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-bottom:2rem}
+
+/* ── Mobile ── */
+@media(max-width:640px){
+  .quiz-table thead th:first-child,.quiz-table td:first-child,
+  .results-table thead th:first-child,.results-table td:first-child{display:none}
+  .quiz-table td,.results-table td{padding:.5rem .4rem;font-size:.8rem}
+  .answer-input{max-width:7rem;font-size:.82rem;padding:.4rem}
+  .td-explain{display:none}
+  .score-circle{width:110px;height:110px}
+  .score-num{font-size:2rem}
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+<div class="header-inner">
+  <a href="../quizzes.html" class="site-title"><span class="accent en">NEO TOEFL</span> Quiz</a>
+  <div class="header-nav">
+    <span class="student-badge" id="studentBadge" style="display:none"></span>
+    <button class="btn-logout" id="btnLogout" style="display:none">로그아웃</button>
+  </div>
+</div>
+</header>
+
+<main class="main-wrap">
+
+<!-- ══ QUIZ PAGE ══ -->
+<div class="quiz-page" id="quizPage">
+
+<section class="intro">
+  <h2>동사 3형태 빈칸 채우기 <span class="en" style="font-weight:400;font-size:.65em;color:var(--muted)">Set 1</span></h2>
+  <p>동사의 원형을 보고 <strong>과거형(Past)</strong>과 <strong>과거분사(P.P.)</strong>를 직접 입력하세요.<br>
+  주의: 일부 <strong style="color:#DC2626">규칙동사</strong>가 섞여 있습니다!</p>
+</section>
+
+<div class="chip-row">
+  <span class="chip"><span class="dot" style="background:var(--primary)"></span>20문제 (40칸)</span>
+  <span class="chip"><span class="dot" style="background:var(--primary-dark)"></span>8~10분</span>
+</div>
+
+<div class="card" style="margin-bottom:1.5rem">
+<table class="quiz-table">
+<thead>
+<tr><th>#</th><th>난이도</th><th class="th-base">원형 (Base)</th><th>과거 (Past)</th><th>과거분사 (P.P.)</th></tr>
+</thead>
+<tbody id="quizBody"></tbody>
+</table>
+</div>
+
+<div class="submit-wrap">
+  <button class="btn-primary" id="btnSubmit">채점하기 &#10132;</button>
+  <div class="empty-warning" id="emptyWarn">빈칸이 있습니다. 그래도 제출하시겠습니까?
+    <br><button class="btn-primary btn-force" id="btnForceSubmit">빈칸 포함 제출</button>
+  </div>
+</div>
+
+</div>
+
+<!-- ══ RESULTS PAGE ══ -->
+<div class="results-page" id="resultsPage">
+
+<div class="card card-padded score-hero fade-in" id="scoreHero">
+  <div class="score-circle" id="scoreCircle">
+    <span class="score-num" id="scoreNum">0</span>
+    <span class="score-denom">/ 40</span>
+  </div>
+  <div class="score-pct" id="scorePct">0%</div>
+  <div class="score-msg" id="scoreMsg"></div>
+</div>
+
+<div class="save-status fade-in" id="saveStatus"></div>
+
+<div class="result-stats fade-in">
+  <span class="rstat rstat-correct" id="statCorrect">&#10003; 정답: 0</span>
+  <span class="rstat rstat-wrong" id="statWrong">&#10007; 오답: 0</span>
+  <span class="rstat rstat-empty" id="statEmpty">&#8211; 미입력: 0</span>
+</div>
+
+<div class="card fade-in" style="margin-bottom:2rem">
+<table class="results-table">
+<thead>
+<tr><th>#</th><th style="text-align:left;padding-left:.75rem">원형</th><th>내 답 (Past)</th><th>내 답 (P.P.)</th><th>정답 (Past)</th><th>정답 (P.P.)</th><th>패턴</th><th class="td-explain">해설</th></tr>
+</thead>
+<tbody id="resultsBody"></tbody>
+</table>
+</div>
+
+<div class="nav-buttons">
+  <button class="btn-outline" id="btnRetry">&#8634; 다시 풀기</button>
+  <a href="../quizzes.html" class="btn-outline">&#128218; 퀴즈 목록</a>
+  <a href="../history.html" class="btn-outline">&#128200; 내 성적</a>
+</div>
+
+</div>
+
+</main>
+
+<footer class="site-footer">NEO TOEFL | YBM 강남 네오토플 — 불규칙동사 3형태 퀴즈 Set 1</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="../js/supabase-config.js"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/quiz-engine.js"></script>
+<script>
+var QUIZ_ID = "iv-set1";
+
+var QUIZ = [
+  {id:1, base:"cut",       meaning:"자르다",         past:"cut",         pp:"cut",         pattern:"AAA", diff:"basic", explain:"세 형태 모두 동일"},
+  {id:2, base:"bring",     meaning:"가져오다",       past:"brought",     pp:"brought",     pattern:"ABB", diff:"basic", explain:"bring-brought-brought"},
+  {id:3, base:"eat",       meaning:"먹다",           past:"ate",         pp:"eaten",       pattern:"ABC", diff:"basic", explain:"세 형태 모두 다름"},
+  {id:4, base:"buy",       meaning:"사다",           past:"bought",      pp:"bought",      pattern:"ABB", diff:"basic", explain:"buy-bought-bought"},
+  {id:5, base:"go",        meaning:"가다",           past:"went",        pp:"gone",        pattern:"ABC", diff:"basic", explain:"go-went-gone"},
+  {id:6, base:"read",      meaning:"읽다",           past:"read",        pp:"read",        pattern:"AAA", diff:"basic", explain:"스펠링 동일, 발음은 \"레드\""},
+  {id:7, base:"seek",      meaning:"찾다, 추구하다", past:"sought",      pp:"sought",      pattern:"ABB", diff:"inter", explain:"seek-sought-sought"},
+  {id:8, base:"lie",       meaning:"눕다, 놓여있다", past:"lay",         pp:"lain",        pattern:"ABC", diff:"inter", explain:"거짓말 lied-lied와 혼동 주의"},
+  {id:9, base:"lead",      meaning:"이끌다",         past:"led",         pp:"led",         pattern:"ABB", diff:"inter", explain:"lead-led-led"},
+  {id:10,base:"deal",      meaning:"다루다, 거래하다",past:"dealt",      pp:"dealt",       pattern:"ABB", diff:"inter", explain:"deal-dealt-dealt"},
+  {id:11,base:"overcome",  meaning:"극복하다",       past:"overcame",    pp:"overcome",    pattern:"ABA", diff:"inter", explain:"원형 = 과거분사 (ABA)"},
+  {id:12,base:"tear",      meaning:"찢다",           past:"tore",        pp:"torn",        pattern:"ABC", diff:"inter", explain:"tear-tore-torn"},
+  {id:13,base:"bind",      meaning:"묶다",           past:"bound",       pp:"bound",       pattern:"ABB", diff:"inter", explain:"bind-bound-bound"},
+  {id:14,base:"forbid",    meaning:"금지하다",       past:"forbade",     pp:"forbidden",   pattern:"ABC", diff:"adv",   explain:"forbid-forbade-forbidden"},
+  {id:15,base:"shrink",    meaning:"줄어들다",       past:"shrank",      pp:"shrunk",      pattern:"ABC", diff:"adv",   explain:"shrink-shrank-shrunk"},
+  {id:16,base:"bear",      meaning:"참다, 낳다",     past:"bore",        pp:"born",        pattern:"ABC", diff:"adv",   explain:"bear-bore-born"},
+  {id:17,base:"swear",     meaning:"맹세하다",       past:"swore",       pp:"sworn",       pattern:"ABC", diff:"adv",   explain:"swear-swore-sworn"},
+  {id:18,base:"establish", meaning:"설립하다",       past:"established", pp:"established", pattern:"REG", diff:"trap",  explain:"규칙동사 함정!"},
+  {id:19,base:"contribute",meaning:"기여하다",       past:"contributed", pp:"contributed", pattern:"REG", diff:"trap",  explain:"규칙동사 함정!"},
+  {id:20,base:"emphasize", meaning:"강조하다",       past:"emphasized",  pp:"emphasized",  pattern:"REG", diff:"trap",  explain:"규칙동사 함정!"}
+];
+
+var DIFF_MAP = {basic:{cls:"diff-basic",label:"Basic"},inter:{cls:"diff-inter",label:"Inter"},adv:{cls:"diff-adv",label:"Adv"},trap:{cls:"diff-trap",label:"함정"}};
+var PAT_MAP = {AAA:{cls:"pat-aaa"},ABA:{cls:"pat-aba"},ABB:{cls:"pat-abb"},ABC:{cls:"pat-abc"},REG:{cls:"pat-reg",label:"규칙 (-ed)"}};
+
+/* ── Init ── */
+var student = requireLogin();
+if (student) {
+  initSupabase();
+  renderStudentHeader(student);
+  renderQuiz();
+}
+
+function renderQuiz() {
+  var tbody = document.getElementById("quizBody");
+  var html = "";
+  for (var i = 0; i < QUIZ.length; i++) {
+    var q = QUIZ[i], d = DIFF_MAP[q.diff];
+    html += '<tr><td>' + q.id + '</td>' +
+      '<td style="text-align:center"><span class="diff-badge ' + d.cls + '">' + d.label + '</span></td>' +
+      '<td class="td-base"><span class="en">' + q.base + '</span><div class="td-meaning">' + q.meaning + '</div></td>' +
+      '<td class="td-input"><input type="text" class="answer-input en" id="past-' + i + '" placeholder="Past" autocomplete="off" autocapitalize="off" spellcheck="false"></td>' +
+      '<td class="td-input"><input type="text" class="answer-input en" id="pp-' + i + '" placeholder="P.P." autocomplete="off" autocapitalize="off" spellcheck="false"></td></tr>';
+  }
+  tbody.innerHTML = html;
+}
+
+async function gradeQuiz() {
+  var correct = 0, wrong = 0, empty = 0, total = QUIZ.length * 2;
+  var tbody = document.getElementById("resultsBody");
+  var html = "";
+  var answersDetail = [];
+
+  for (var i = 0; i < QUIZ.length; i++) {
+    var q = QUIZ[i];
+    var uPast = document.getElementById("past-" + i).value.trim().toLowerCase();
+    var uPP = document.getElementById("pp-" + i).value.trim().toLowerCase();
+    var cPast = q.past.toLowerCase(), cPP = q.pp.toLowerCase();
+    var pastOk = uPast === cPast, ppOk = uPP === cPP;
+    var pastEmpty = uPast === "", ppEmpty = uPP === "";
+
+    if (pastOk) correct++; else if (pastEmpty) empty++; else wrong++;
+    if (ppOk) correct++; else if (ppEmpty) empty++; else wrong++;
+
+    answersDetail.push({base:q.base, userPast:uPast, userPP:uPP, correctPast:q.past, correctPP:q.pp, pastOk:pastOk, ppOk:ppOk});
+
+    var rowCls = (pastOk && ppOk) ? "row-correct" : (!pastOk && !ppOk) ? "row-wrong" : "row-partial";
+    var p = PAT_MAP[q.pattern], patLabel = p.label || q.pattern;
+
+    function ac(user, ok, ie) {
+      if (ok) return '<span class="ans-correct en">' + user + '</span>';
+      if (ie) return '<span class="ans-empty">미입력</span>';
+      return '<span class="ans-wrong en">' + user + '</span>';
+    }
+
+    html += '<tr class="' + rowCls + '"><td>' + q.id + '</td>' +
+      '<td class="en" style="font-weight:700;text-align:left;padding-left:.75rem">' + q.base + '</td>' +
+      '<td>' + ac(uPast, pastOk, pastEmpty) + '</td>' +
+      '<td>' + ac(uPP, ppOk, ppEmpty) + '</td>' +
+      '<td><span class="correct-answer en">' + q.past + '</span></td>' +
+      '<td><span class="correct-answer en">' + q.pp + '</span></td>' +
+      '<td><span class="pat-badge ' + p.cls + '">' + patLabel + '</span></td>' +
+      '<td class="td-explain">' + q.explain + '</td></tr>';
+  }
+  tbody.innerHTML = html;
+
+  var pct = Math.round((correct / total) * 100);
+  document.getElementById("scoreNum").textContent = correct;
+  document.getElementById("scorePct").textContent = pct + "%";
+  document.getElementById("statCorrect").innerHTML = "&#10003; 정답: " + correct;
+  document.getElementById("statWrong").innerHTML = "&#10007; 오답: " + wrong;
+  document.getElementById("statEmpty").innerHTML = "&#8211; 미입력: " + empty;
+
+  var level = getScoreLevel(pct);
+  var circle = document.getElementById("scoreCircle");
+  circle.className = "score-circle " + level.cls;
+  document.getElementById("scoreMsg").textContent = level.msg;
+
+  /* Switch pages */
+  document.getElementById("quizPage").classList.add("hidden");
+  document.getElementById("resultsPage").classList.add("active");
+  window.scrollTo({top: 0, behavior: "smooth"});
+
+  /* Save score */
+  var statusEl = document.getElementById("saveStatus");
+  try {
+    await saveScore(QUIZ_ID, correct, total, answersDetail);
+    statusEl.innerHTML = "&#10003; 점수가 저장되었습니다.";
+    statusEl.style.color = "var(--primary-dark)";
+  } catch (e) {
+    statusEl.innerHTML = "&#9888; 점수 저장 실패 (오프라인 모드)";
+    statusEl.style.color = "var(--muted)";
+  }
+}
+
+/* ── Events ── */
+var hasWarned = false;
+
+document.getElementById("btnSubmit").addEventListener("click", function() {
+  var inputs = document.querySelectorAll(".answer-input");
+  var hasEmpty = false;
+  for (var i = 0; i < inputs.length; i++) { if (inputs[i].value.trim() === "") { hasEmpty = true; break; } }
+  if (hasEmpty && !hasWarned) {
+    document.getElementById("emptyWarn").style.display = "block";
+    hasWarned = true;
+    return;
+  }
+  gradeQuiz();
+});
+
+document.getElementById("btnForceSubmit").addEventListener("click", function() { gradeQuiz(); });
+
+document.getElementById("btnRetry").addEventListener("click", function() {
+  document.getElementById("resultsPage").classList.remove("active");
+  document.getElementById("quizPage").classList.remove("hidden");
+  var inputs = document.querySelectorAll(".answer-input");
+  for (var i = 0; i < inputs.length; i++) inputs[i].value = "";
+  document.getElementById("emptyWarn").style.display = "none";
+  document.getElementById("saveStatus").innerHTML = "";
+  hasWarned = false;
+  window.scrollTo({top: 0, behavior: "smooth"});
+});
+
+/* Enter key navigation */
+document.addEventListener("keydown", function(e) {
+  if (e.key === "Enter" && e.target.classList.contains("answer-input")) {
+    e.preventDefault();
+    var inputs = Array.prototype.slice.call(document.querySelectorAll(".answer-input"));
+    var idx = inputs.indexOf(e.target);
+    if (idx < inputs.length - 1) inputs[idx + 1].focus();
+    else document.getElementById("btnSubmit").focus();
+  }
+});
+</script>
+
+</body>
+</html>
